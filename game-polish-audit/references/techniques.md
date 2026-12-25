@@ -1,6 +1,6 @@
 # Techniques and principles
 
-Reference for Phase 3 and for the "How to fix" sections. Numbers are **starting points to tune by feel**, never rules. Always present them as such and adapt to the game's tempo and tone (a fast arcade game wants shorter, snappier values than a heavy action game).
+Reference for Phase 3 and for the fixes you propose. Name a principle when it explains the reason to the developer; the report has no bibliography. Numbers are **starting points to tune by feel**, never rules. Always present them as such and adapt to the game's tempo and tone (a fast arcade game wants shorter, snappier values than a heavy action game).
 
 ---
 

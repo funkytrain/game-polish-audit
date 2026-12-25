@@ -21,7 +21,10 @@ Where to look and which primitives implement each technique. Always verify the p
 - **Settings:** `InputMap` in `project.godot`; look for a settings save (`ConfigFile`) and application at boot.
 - **Common flaws:** `Engine.time_scale` used for hitstop without restoring on scene change; tweens not killed on free; many `AudioStreamPlayer.play()` without randomization; particles with `one_shot` not restarted; UI only reacts to mouse, not focus.
 - **Import hints:** `.import` files and `assets/` structure show which audio/images are real vs placeholder; check file sizes and naming (e.g. `placeholder`, `test`, `new_`).
-- **Tools:** headless run `godot --headless` is possible for scripted checks but do not run the game unless the user permits.
+- **Running it:** follow `looking.md` first. `godot --headless --path . --import` prepares a fresh copy; `--headless` runs checks without a window but **cannot capture images**. For captures use a real window that stays out of the way: a temporary `override.cfg` in the project root with `[display]`, `window/size/initial_position_type=0`, `window/size/initial_position=Vector2i(-30000, 0)`, `window/size/no_focus=true`, plus `--audio-driver Dummy`. Remove it about two seconds after launch, or the user's own game would open off-screen too; if an `override.cfg` already exists, it belongs to someone else: do not overwrite it. Do not minimise the window.
+- **Record a run:** `godot --path . --audio-driver Dummy --resolution 1280x720 --write-movie OUT.avi --fixed-fps 15 -- <game options>`. It includes the sound and does not depend on real time. The game must end by itself, or the file may stay incomplete.
+- **User data:** saves live in `user://` (`%APPDATA%/Godot/app_userdata/<project name>/` on Windows). Use the project's own option for another profile if there is one. In a separate copy of the project, `config/use_custom_user_dir=true` with another `config/custom_user_dir_name` isolates everything.
+- **Capture from inside:** `get_viewport().get_texture().get_image().save_png(path)`; the destination folder must exist.
 
 ## Unity
 - **Where:** `Assets/**/*.cs`, prefabs, `Animator` controllers, `ScriptableObject` configs.
@@ -31,7 +34,7 @@ Where to look and which primitives implement each technique. Always verify the p
 ## Unreal
 - **Where:** `Content/` Blueprints and C++ in `Source/`.
 - **Primitives:** Niagara, Camera Shake classes/Camera Anim, `Global Time Dilation` / custom time dilation, MetaSounds / Sound Cues with randomization, Enhanced Input (buffering), Force Feedback, Sequencer for staged moments.
-- Blueprints are not greppable as text: ask the user for screenshots/exports or inspect via naming conventions; mark such findings `[INFERRED]`.
+- Blueprints are not greppable as text: ask the user for screenshots/exports or inspect via naming conventions; mark such findings `[INFERRED]` unless you saw them on screen.
 
 ## GameMaker
 - **Where:** `objects/*/*.gml` events, `rooms`, `sounds`, `sprites`.

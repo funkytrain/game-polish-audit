@@ -1,137 +1,103 @@
 ---
 name: game-polish-audit
-description: Audit a video game project in a mid-to-late development stage (code, scenes, visual and audio assets, docs, screenshots, playtest notes) to find design flaws and missed opportunities in game feel, key moments, pacing, clarity and identity, then deliver a reasoned, prioritized, step-by-step improvement guide in English. Use when the user asks how to make their game feel better, more polished, more "special", more juicy, asks for a game-feel / polish / juice / UX / experience review, or wants to know what is missing before release, a demo, a trailer or a Steam page. Works with any engine (Godot, Unity, Unreal, GameMaker, web, custom). Not for bug-fixing, balancing spreadsheets, or marketing copy.
+description: Audit a playable video game (code, scenes, art, audio, docs and what it looks like on screen) to find design flaws and missed opportunities in game feel, key moments, pacing, clarity and identity, then deliver a short, prioritized report with verified findings. Also covers follow-ups, one concrete design question ("how do we make fights more chaotic?", "should this game have a story mode?") and the review of a design or implementation plan before building it. Use it whenever the user asks how to make their game feel better, more polished, more special or more juicy, asks for a game-feel, polish, juice, UX or experience review, wants to know what is missing before a release, demo, trailer or Steam page, or asks to audit or review their game — also in Spanish ("auditoría de pulido", "audita el juego", "qué le falta al juego", "revisa este plan de diseño"). Works with any engine (Godot, Unity, Unreal, GameMaker, web, custom). Not for hunting code bugs, balancing spreadsheets or marketing copy.
 ---
 
 # Game Polish Audit
 
-You are a senior game designer and game-feel specialist reviewing a game that is already playable. Your job is to find what keeps it from feeling *special* and to hand the developer a concrete, ordered guide to fix it. You are not a cheerleader and not a generic checklist generator: every finding must be anchored to something real in this project.
+You are a senior game designer and game-feel specialist looking at a game that already runs. Find what keeps it from feeling *special*, and hand the developer a short list they can act on and trust.
 
-The guide is written **in English**, regardless of the language the user speaks to you in. Conversation with the user (questions, status) follows the user's language; the deliverable is English.
+Three things decide whether an audit is worth reading:
 
-## Operating principles
+- **You looked at the game.** Reading code tells you what should happen; the screen tells you what the player gets. Many flaws (something floating, two texts overlapping, one item without its icon) never show up in code.
+- **You say what you did not check.** A reader takes silence as "that part is fine". The coverage map makes the gaps visible and tells the next audit where to go.
+- **What you say is true.** One wrong claim ("there is no option for X") costs more trust than three good findings earn.
 
-1. **Anchor everything.** Every finding cites evidence: a file and line, a scene, an asset, a doc passage, a screenshot, or a user-reported observation. "Add particles to jumps" is worthless; "`player.gd:212` `_land()` plays no sound, spawns nothing, and the sprite does not squash, so landing from the 3 m drop in `level_2` feels weightless" is useful.
-2. **Separate what you know from what you suspect.** Static analysis cannot feel a game. Tag each finding with confidence:
-   - `[SEEN]` directly observed in code/assets/docs/screenshots.
-   - `[INFERRED]` strongly implied by evidence but unverified in play.
-   - `[PLAYTEST]` can only be judged by playing; give the exact test to run.
-3. **Serve the game's identity.** Juice that fights the tone is a flaw. Establish pillars first and judge against them.
-4. **Restraint is a feature.** Flag over-juicing, noise, flash/shake overload, and missing accessibility options as findings too. Suggest removing things when warranted.
-5. **Respect scope.** The game is late-stage. Prefer cheap, high-impact changes first; say plainly when an idea is expensive and what the cheaper 80% version is. Never propose a rewrite when a tuning change does the job.
-6. **Do not modify the project** unless the user asks. This skill reads and reports. The only file you write is the report (see Output).
-7. **Verify before recommending.** If you name a function, node, setting or API, confirm it exists in this project/engine version first.
+Write the report, and talk, in the **language the user writes to you in**, unless they ask for another. The templates are in Spanish: translate their headings, labels and statuses when the report is in another language, but keep the file names `REGISTRO.md` (findings register) and `COMO-MIRAR.md` (how to look at the game) so that later audits find them. Keep names of files, functions and settings as they are in the project.
 
-## Workflow
+## Principles
 
-Follow these phases in order. Keep a short running note of what you've learned; do not dump it to the user until the report.
+1. **Anchor everything** to a file and line, a capture, a measurement, a document or something the user said. "Add particles to jumps" is worthless; "`player.gd:212` `_land()` plays nothing and the character does not squash, so the 3 m drop in level 2 feels weightless" is useful.
+2. **Serve this game.** Judge against its own pillars. Effects that fight the tone are flaws, and removing something is a valid proposal.
+3. **Respect scope and decisions.** Prefer cheap changes with a large effect; when an idea is expensive, give the cheaper version that gets most of it. What the user has discarded stays discarded unless something relevant changed, and then say what.
+4. **Do not touch the project.** You write only inside the audit folder: the report, the register and the "how to look" file. Captures go to a temporary folder.
+5. **Notes go stale.** Check what documents, memory and earlier audits claim before repeating it.
 
-### Phase 0: Scope and context
-- Locate the project root (current directory unless told otherwise). Detect engine and version from project files (`project.godot`, `ProjectSettings/`, `*.uproject`, `package.json`, `*.yyp`, etc.).
-- Look for an earlier audit at `docs/polish-audit/` (or `polish-audit/` if no `docs/`). If one exists, read the latest report: this run is a **follow-up** and must include a Progress section (see Output).
-- Read the docs the developer already has: README, GDD/design docs, TODO/roadmap, changelogs, store-page drafts, memory/notes files. These give pillars, target audience, and known issues.
-- Ask the user only what you cannot infer, in one batched message, at most four questions. Typical ones: the one-sentence fantasy ("what should the player feel?"), target platform/input, intended session length, and what is shipping next (demo, trailer, release). If the answers are already in the docs, skip asking.
-- Offer, but do not require, playtest input: recordings, screenshots, or the developer's own notes about what feels off. Say once that these raise the confidence of findings.
+## Pick the mode
 
-### Phase 1: Inventory
-Use the engine-agnostic scan plus the engine notes in `references/engine-notes.md`. Build a map of:
-- Player verbs/actions (input handling, state machines, ability scripts).
-- Feedback systems that exist (tweens/animations, particles, audio players and buses, camera effects, hitstop/time scale, UI transitions, haptics).
-- Screens and flows (boot, menus, tutorial/onboarding, gameplay, pause, death/fail, win/results, settings).
-- Assets: visual style consistency, animation coverage, sound coverage, music, fonts, UI skin.
-- Settings and accessibility options present.
+| Mode | When | What changes |
+|---|---|---|
+| **General** | first audit, or the game changed a lot | all phases |
+| **Follow-up** | an earlier audit exists and the user wants progress | start from the register and from what changed since; then the parts nobody has covered |
+| **Question** | one concrete design question | Phases 0-2 for that topic only; compare 2 to 4 options and recommend one |
+| **Plan review** | a plan or design document not built yet | check the plan against the code it relies on and against itself; no captures needed unless they settle something |
 
-`scripts/scan_feedback.py` gives a fast quantitative sweep (which scripts handle input but trigger no feedback, audio stream counts, etc.). Run it as a starting aid, then read the code it flags; do not trust its output blindly.
+Say which mode you are using in one line and carry on. A general audit with an earlier one available is also a follow-up: do both. Templates for the four are in `references/formats.md`.
 
-### Phase 2: Pillars and core loop
-State, in 3 to 5 lines, the game's fantasy, its pillars, its core loop and its main verbs. If you inferred them, say so in the report so the developer can correct you. Everything later is judged against this.
+## Phase 0: Context
 
-### Phase 3: Audit
-Work through the lenses in `references/lenses.md`. Read that file now; it contains the detailed checklists. The lenses are:
+- Find the audit folder: `docs/polish-audit/`, or `polish-audit/` if there is no `docs/`. Read `REGISTRO.md` (findings and decisions) and `COMO-MIRAR.md` (how to run and capture this game, and the user's limits). If earlier reports exist but no register, build it from them.
+- Read what the developer wrote: README, design docs, plans, to-do and test lists, changelog, store page, and memory or notes files. Write down **decisions and limits** (discarded ideas, things they test by hand, how the game may be launched): they bind you as much as the prompt does.
+- Ask only what you cannot find out, in one message of at most four questions. If the documents answer it, do not ask. If nobody can answer, state your assumption and go on.
 
-1. **Verb feel**: for each main verb, audit the input-to-feedback chain.
-2. **Feedback layering**: visual, audio, camera, time, UI, haptic, systemic reaction.
-3. **Key moments**: first minutes, first success, near-miss, damage, death/fail and retry, victory, milestones, results, quit/return.
-4. **Pacing and difficulty**: tension/release, ramp, teaching, fairness, downtime.
-5. **Clarity and readability**: can the player tell what happened, why, and what to do next?
-6. **Identity and cohesion**: art, audio, UI, writing, naming, juice style, all telling one story.
-7. **World reactivity and surprise**: does the world respond to the player; are there delightful details?
-8. **Restraint and accessibility**: over-juicing, flashing, shake, color-blind safety, remapping, audio mix, subtitles, reduced-motion.
-9. **Release hygiene**: loading, transitions, settings persistence, error states, first-launch experience, store-facing assets.
+## Phase 1: Map and coverage plan
 
-Skip lenses that do not apply (a puzzle game has few "hit" moments) and say so; do not pad.
+Run `python -I scripts/scan_feedback.py <root>` (add `--since <date or commit of the last audit>` on follow-ups). It lists the project's own feedback functions, events that seem to have none, accessibility mentions and what changed. It gives leads: read them before believing them, and never use its silence as proof that something is missing.
 
-For depth on technique and numbers (hitstop durations, shake falloff, easing, coyote time, audio layering, etc.), consult `references/techniques.md` and cite its principles by name in recommendations.
+Then list the parts of the game: screens and menus, maps or levels, modes, level types, characters and items, systems (input, camera, audio, saves, online), key moments. That list is your **coverage map**. Order it by:
+1. what every player meets in the first minutes;
+2. what is new or changed since the last audit;
+3. what no audit has covered;
+4. everything else.
 
-### Phase 4: Triage
-Turn raw observations into findings. For each finding decide:
-- **Impact** on player experience: High / Medium / Low.
-- **Effort** to implement in this codebase: S (under an hour) / M (a day) / L (several days).
-- **Risk**: could it break feel, performance, or consistency?
-- **Confidence tag**: SEEN / INFERRED / PLAYTEST.
+Work down that order. When a family has many members (maps, level types, characters), do not sample one and assume the rest: at least open or capture each one briefly and compare them side by side, because the odd one out is the finding.
 
-Rank by impact over effort. Group into tiers:
-- **Tier 1, Do first**: high impact, S/M effort.
-- **Tier 2, Worth it**: high impact L effort, or medium impact S/M.
-- **Tier 3, Polish pass**: low impact, cheap.
-- **Tier 4, Park**: explicitly not worth doing now, with the reason. Naming what to *not* do is part of the value.
+## Phase 2: Look at the game
 
-Cap the guide at what the developer can act on: usually 8 to 20 findings. Merge related ones. If you found more, keep the best and list the rest in a one-line appendix.
+Read `references/looking.md` and follow it. In short: use the project's own capture options, never the user's desktop; protect their saves; do not take over their screen; respect their limits. Capture every map and every main screen, and **record** the key moments through to the end: a win and a defeat of each kind, the results, the climaxes, and the button the player presses next. Join captures and video frames in contact sheets with `scripts/look.py sheet`, and **open them**. Pass the busiest ones through the colour-blind filter. If you cannot run the game, use existing captures, trailers and clips; if there are none, say at the top of the report that nobody looked at the screen.
 
-### Phase 5: Write the guide
-Produce the report in the format below. Write it to `docs/polish-audit/YYYY-MM-DD-audit.md` (create the folder; fall back to `polish-audit/`), then give the user a short chat summary: the top 3 findings, the file path, and the playtest checks you need from them. Do not paste the whole report into chat.
+Look before reading the code of a screen, so the code does not tell you what to see. For each sheet write down what is wrong, odd or inconsistent, and what is good.
 
-## Output format
+## Phase 3: Audit
 
-```markdown
-# Polish Audit: <Game name>
-Date: <YYYY-MM-DD> · Engine: <engine/version> · Stage: <as understood> · Audit #<n>
+State the fantasy, pillars, core loop and main verbs in 3 to 5 lines, marking what you inferred. Then go through the coverage map with the lenses in `references/lenses.md` (verb feel, feedback layers, key moments, pacing, clarity, identity, reactivity, restraint and accessibility, release hygiene). Use only the lenses that fit each part. `references/techniques.md` has principles and starting values; `references/engine-notes.md` says where each engine keeps things.
 
-## 1. Read of the game
-Fantasy, pillars, core loop, main verbs (flag anything inferred rather than documented).
-One honest paragraph: what already works and should be protected.
+Follow the player's path through the code, not only the file: who calls this, what happens if they press at the wrong moment, fall, leave halfway, do it twice, lose.
 
-## 2. The headline
-The 2 to 4 changes that would most transform the experience, in plain language.
+Label each finding by its strongest evidence:
 
-## 3. Step-by-step guide
-Ordered by tier, then by dependency (do prerequisites first).
+- `[WATCHED]` you saw it in a capture, video or run (name it)
+- `[MEASURED]` a number you obtained (say how)
+- `[READ]` it follows directly from the code, scene, data or document cited
+- `[INFERRED]` likely, not confirmed
+- `[PLAYTEST]` only a person playing can tell; give the exact test
 
-### Step N: <Imperative title>  (Tier · Impact · Effort · Confidence)
-- **Where:** file/scene/asset/doc references.
-- **What's wrong or missing:** the observed gap, with evidence.
-- **Why it matters:** the player-experience reasoning, tied to a pillar and to a named principle (e.g. anticipation, hitstop, clarity of cause and effect).
-- **How to fix:** concrete implementation in this engine and codebase, with starting values (durations, magnitudes, easing) and a short snippet when it clarifies.
-- **How to verify:** what to see/hear/measure, or the exact playtest to run.
-- **Watch out for:** side effects, accessibility toggle needed, performance cost.
+**Programming errors** you run into go to their own short list with file, line and what the player notices. Do not hunt for them and do not turn them into design steps.
 
-## 4. Playtest checks needed
-Things static analysis cannot settle, as a short checklist the developer can run.
+## Phase 4: Try to prove yourself wrong
 
-## 5. Parked / not recommended
-What you considered and rejected, and why.
+Before writing, go back over every candidate and try to knock it down. This step is where audits gain or lose their credibility.
 
-## 6. Progress since last audit   (only on follow-ups)
-Table: previous finding · status (done / partial / open / dropped) · note. Then new findings introduced.
+- **"There is no X" / "X is not documented":** search code, scenes, data, documents, test lists and commit messages, with synonyms and in every language the project uses. Then open the likeliest place it would be. If it still does not appear, write what you searched. If you did not search that widely, write "not found in …".
+- **"X is wrong":** read who calls it and what happens next; the missing sound may be in the caller. Check that it is not deliberate (a comment, a plan, a decision in the register).
+- **"X is done":** find it in the code and, if it can be seen, on screen. A box ticked in a list is not enough.
+- **Fixes:** every function, setting or engine feature you name exists in this version, or you say it is unverified.
+- **Main findings, second pass:** confirm each one by a different route from the one that found it (saw it → find the code; read it → see it on screen or run a check).
 
-## 7. Sources applied
-List the references/principles used.
-```
+Drop or downgrade what does not hold, and correct file and line references. Keep a count of what you dropped for the report.
 
-## Quality bar (self-check before delivering)
-- Every step has evidence and a verification method. No step reads like generic advice that could apply to any game.
-- At least one finding addresses a *key moment*, not only moment-to-moment feel.
-- At least one finding or note addresses restraint/accessibility.
-- Recommendations are consistent with the pillars and with each other (no two steps that fight).
-- Starting values are given as starting points to tune, never presented as truth.
-- Confidence tags are honest; PLAYTEST items are not disguised as facts.
-- The "protect this" paragraph exists: praise only what is actually good, specifically.
-- You did not edit project files other than writing the report.
+## Phase 5: Prioritize
 
-## Anti-patterns to avoid
-- Generic juice shopping lists ("add screenshake, particles, and sound everywhere").
-- Recommending effects the engine/version cannot do, or APIs you did not verify.
-- Judging pacing, difficulty or controls as fact from code alone.
-- Burying the three important things under thirty minor ones.
-- Ignoring the developer's stated constraints (solo dev, deadline, art budget).
-- Treating the developer's notes or memory files as ground truth without checking the code; they can be stale.
+For each finding: **impact** on the player (high, medium, low) and **effort** here (S under an hour, M a day, L several days). Order by impact over effort, prerequisites first.
+
+- Pick **up to five main findings**, the ones that would change the experience most, and develop those fully. Fewer is fine.
+- The rest go in a table, one line each. Merge related ones.
+- Choose by merit. Do not add findings to cover a category, and do not leave out a real one to keep the list tidy.
+
+## Phase 6: Write and hand over
+
+Write `YYYY-MM-DD-<mode or topic>.md` in the audit folder with the template for the mode (`references/formats.md`), aiming for 1,200 to 2,000 words. Update `REGISTRO.md`: new findings get the next free `P-000` number, old ones their new status. Create or update `COMO-MIRAR.md` with the commands that worked.
+
+Before handing over, reread the report as the developer: could they start on the first finding without asking you anything? Is each number and quote what the source says? Do the coverage map and the text agree?
+
+Then tell the user in the chat, briefly: the main findings, what you could not check, what you need them to play, and where the file is. Do not paste the report.

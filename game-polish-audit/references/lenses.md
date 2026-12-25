@@ -1,6 +1,8 @@
 # Audit lenses
 
-Detailed checklists for Phase 3. For each lens: what to look for, how to find it in a project, and the typical flaws. Use the questions as probes, not as a form to fill in. Only report what you find evidence for.
+Detailed checklists for Phase 3. For each lens: what to look for, how to find it in a project, and the typical flaws. Use the questions as probes, not as a form to fill in. Only report what you find evidence for, and mark in the coverage map which lenses you used on which part of the game.
+
+Lenses 3, 5, 6 and 8 are judged mostly **on screen**: open captures before writing about them. Lenses 1, 2 and 9 start in the code. Lens 4 cannot be settled without a person playing.
 
 ---
 
@@ -22,7 +24,7 @@ Probes:
 
 Typical flaws: silent state transitions; identical sound on every repeat; effects not scaled to magnitude; input dropped during animation lock; camera that fights the player; actions with consequence but no acknowledgment.
 
-How to find: read the player controller/state machine; list each state entry/exit and what it triggers; grep for tween/animation/particle/audio calls near those transitions (see `scripts/scan_feedback.py`).
+How to find: read the player controller/state machine; list each state entry/exit and what it triggers; grep for tween/animation/particle/audio calls near those transitions (`scripts/scan_feedback.py` lists the project's own feedback functions and the event functions that never reach one).
 
 ---
 
@@ -76,7 +78,7 @@ Typical flaws: results screen is a static list; death cuts to black with no stag
 - **Reward cadence:** frequency and size of rewards; are there long droughts or reward inflation?
 - **Downtime:** travel, waiting, menus, loading. Cut or make interesting.
 
-Mostly `[INFERRED]` or `[PLAYTEST]`: say which test to run (e.g. time-to-first-fail, time-to-first-success, fail count per level on a fresh player).
+Mostly `[INFERRED]` or `[PLAYTEST]`. Bots and scripts do not measure how hard or fun something is for a person, so say which test a person should run (e.g. time-to-first-fail, time-to-first-success, fail count per level on a fresh player).
 
 ---
 
@@ -86,6 +88,9 @@ Mostly `[INFERRED]` or `[PLAYTEST]`: say which test to run (e.g. time-to-first-f
 - **Affordances and signifiers:** interactables look interactable; hazards look dangerous consistently; consistent color/shape language.
 - **Visual hierarchy in play:** player, threats, collectibles and goals each separable at a glance, including in chaos and in motion. Check contrast against all backgrounds, silhouette clarity, VFX not hiding gameplay.
 - **Telegraphs:** enemies/hazards announce before they act, with enough time and a distinct audio cue.
+- **Rendering and staging:** for each place, look at the ground, the distance, the edges of the world and the contact between things: does anything float, flicker, cut through something else, look unfinished or break the style? Does anything look like one thing and behave like another?
+- **Consistency across a set:** when the game has several of something (levels, characters, items, modes), put them side by side. Which one is missing its icon, sound, name, colour, explanation or special touch?
+- **Every refusal explains itself:** when the game does not count something the player did, does it say why?
 - **UI:** font legibility at target resolution, safe margins, HUD density, information the player needs vs. noise, numbers formatted, consistent iconography, controller glyphs matching the device, localization overflow.
 - **Goals:** does the player always know the objective or the next step? Is there a recovery path when lost (hint, marker, recap)?
 - **Audio clarity:** mix balance between music, effects, voice, UI; important cues not masked; ducking.
@@ -97,6 +102,7 @@ Mostly `[INFERRED]` or `[PLAYTEST]`: say which test to run (e.g. time-to-first-f
 
 - **One voice:** does art direction, palette, UI skin, typography, sound design, music, writing, naming and juice style feel like one author? List mismatches (placeholder-looking assets, mixed art resolutions/styles, inconsistent outline, stock-sounding SFX next to custom music, UI that belongs to another game).
 - **Signature:** is there one memorable, ownable thing: a mechanic twist, a visual device, a sound, a character, a joke, a recurring motif? If not, propose candidates grounded in what the project already has.
+- **Borrowed parts:** list what each distinct character, item and screen plays and shows. Important things that share someone else's sound or picture lose identity.
 - **Music and audio identity:** per-area/mode music, adaptive layering or transitions, silence used on purpose, UI sounds in the same sonic palette.
 - **Tone consistency:** humor/seriousness, cuteness/menace across menus, text, effects and mechanics.
 - **Placeholder audit:** list remaining placeholders by visibility to the player; fix the most visible first.
@@ -135,7 +141,9 @@ Findings in this lens are as valuable as additions.
 - First 30 seconds on a clean machine: install/launch, window mode, resolution, default volume (too loud at first launch is a common flaw), default language.
 - Loading and hitches: stutter on first spawn of effects/shaders (warm-up needed), long loads with no feedback.
 - Error and edge states: disconnected controller, lost focus (pause on alt-tab), save corruption, empty states in lists, extreme resolutions/aspect ratios.
-- Save/progress: autosave clarity, never lose progress silently.
+- Save/progress: autosave clarity, never lose progress silently. Read the function that writes the save: what is left if the game closes halfway through?
+- Developer shortcuts: which debug keys, commands and test content still work in the build the player gets?
+- Several players: someone leaves, arrives late or loads slowly; what does each of the others see?
 - Performance feel: frame pacing, vsync/frame cap, input latency options.
 - Store-facing: capsule and screenshots show clear, strong moments; trailer first 5 seconds; description matches the actual game.
 - Legal/credits/third-party licenses for assets and music present.
